@@ -1,0 +1,7 @@
+com\sms\StudentManagementApplication.class
+com\sms\controller\StudentController.class
+com\sms\config\WebConfig$1.class
+com\sms\model\Student.class
+com\sms\service\StudentService.class
+com\sms\repository\StudentRepository.class
+com\sms\config\WebConfig.class
