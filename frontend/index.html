@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack — Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-icon">◈</span>
+        <div>
+            <div class="brand-name">EduTrack</div>
+            <div class="brand-sub">Management System</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">⊞</span> Dashboard
+        </button>
+        <button class="nav-item" data-page="students">
+            <span class="nav-icon">◉</span> Students
+        </button>
+        <button class="nav-item" data-page="add-student">
+            <span class="nav-icon">⊕</span> Add Student
+        </button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="api-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Connecting…</span>
+        </div>
+    </div>
+</aside>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════════════════ -->
+<main class="main">
+
+    <!-- ── TOPBAR ── -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-sub" id="pageSub">Overview & analytics</p>
+        </div>
+        <div class="topbar-right">
+            <div class="search-wrap" id="searchWrap" style="display:none">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search students…">
+            </div>
+            <button class="btn-primary" id="addStudentBtn">+ Add Student</button>
+        </div>
+    </header>
+
+    <!-- ── TOAST ── -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <section id="dashboardPage" class="page active">
+
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" id="totalStudents">—</div>
+                <div class="stat-icon">◈</div>
+            </div>
+            <div class="stat-card stat-active">
+                <div class="stat-label">Active</div>
+                <div class="stat-value" id="activeStudents">—</div>
+                <div class="stat-icon">●</div>
+            </div>
+            <div class="stat-card stat-grad">
+                <div class="stat-label">Graduated</div>
+                <div class="stat-value" id="graduatedStudents">—</div>
+                <div class="stat-icon">◎</div>
+            </div>
+            <div class="stat-card stat-gpa">
+                <div class="stat-label">Avg GPA</div>
+                <div class="stat-value" id="avgGpa">—</div>
+                <div class="stat-icon">◇</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-head">
+                    <h3 class="card-title">By Department</h3>
+                </div>
+                <div class="card-body" id="deptList">
+                    <div class="loading-pulse">Loading…</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h3 class="card-title">Status Breakdown</h3>
+                </div>
+                <div class="card-body" id="statusBreakdown">
+                    <div class="loading-pulse">Loading…</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-head">
+                <h3 class="card-title">Recent Students</h3>
+                <button class="btn-ghost" onclick="showPage('students')">View All →</button>
+            </div>
+            <div class="card-body" id="recentStudents">
+                <div class="loading-pulse">Loading…</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ══ PAGE: STUDENTS ══ -->
+    <section id="studentsPage" class="page">
+
+        <div class="filters-bar">
+            <select class="filter-select" id="filterStatus">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="GRADUATED">Graduated</option>
+                <option value="SUSPENDED">Suspended</option>
+            </select>
+            <select class="filter-select" id="filterDept">
+                <option value="">All Departments</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Chemical">Chemical</option>
+            </select>
+            <button class="btn-ghost" id="clearFilters">Clear</button>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table" id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>GPA</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    <tr><td colspan="8" class="loading-pulse">Loading…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-meta" id="tableMeta"></div>
+
+    </section>
+
+    <!-- ══ PAGE: ADD/EDIT STUDENT ══ -->
+    <section id="add-studentPage" class="page">
+        <div class="form-card">
+            <div class="form-card-head">
+                <h2 id="formTitle">Add New Student</h2>
+                <p id="formSubtitle">Fill in the student details below</p>
+            </div>
+
+            <form id="studentForm" class="student-form" novalidate>
+                <input type="hidden" id="editStudentId">
+
+                <div class="form-section">
+                    <div class="form-section-title">Personal Information</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Student ID *</label>
+                            <input type="text" id="fStudentId" placeholder="STU001" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="fEmail" placeholder="student@edu.in" required>
+                        </div>
+                        <div class="form-group">
+                            <label>First Name *</label>
+                            <input type="text" id="fFirstName" placeholder="First name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name *</label>
+                            <input type="text" id="fLastName" placeholder="Last name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" id="fPhone" placeholder="9876543210">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="fDob">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="fGender">
+                                <option value="">Select</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group span-2">
+                            <label>Address</label>
+                            <textarea id="fAddress" rows="2" placeholder="Full address…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Academic Information</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="fDepartment">
+                                <option value="">Select Department</option>
+                                <option>Computer Science</option>
+                                <option>Electronics</option>
+                                <option>Mechanical</option>
+                                <option>Civil</option>
+                                <option>Chemical</option>
+                                <option>Biotechnology</option>
+                                <option>Mathematics</option>
+                                <option>Physics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Course</label>
+                            <input type="text" id="fCourse" placeholder="B.Tech CSE, M.Tech…">
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <select id="fYear">
+                                <option value="">Select Year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>GPA (0 – 10)</label>
+                            <input type="number" id="fGpa" placeholder="8.50" step="0.01" min="0" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="fStatus">
+                                <option value="ACTIVE">Active</option>
+                                <option value="INACTIVE">Inactive</option>
+                                <option value="GRADUATED">Graduated</option>
+                                <option value="SUSPENDED">Suspended</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Enrolled Date</label>
+                            <input type="date" id="fEnrolledDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-ghost" id="cancelFormBtn">Cancel</button>
+                    <button type="submit" class="btn-primary" id="submitFormBtn">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+</main>
+
+<!-- ══ STUDENT DETAIL MODAL ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="studentModal" style="display:none">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="modalStudentName">Student Details</h3>
+            <button class="modal-close" id="modalClose">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot">
+            <button class="btn-ghost" id="modalClose2">Close</button>
+            <button class="btn-warning" id="modalEditBtn">Edit</button>
+            <button class="btn-danger" id="modalDeleteBtn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="deleteModal" style="display:none">
+    <div class="modal modal-sm">
+        <div class="modal-head">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong id="deleteStudentName"></strong>? This action cannot be undone.</p>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn-danger" id="confirmDeleteBtn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
